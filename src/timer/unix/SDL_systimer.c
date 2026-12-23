@@ -105,7 +105,10 @@ SDL_GetTicks(void)
                                                  start_ts.tv_nsec) / 1000000;
 #elif defined(__APPLE__)
         uint64_t now = mach_absolute_time();
-        ticks = (((now - start_mach) * mach_base_info.numer) / mach_base_info.denom) / 1000000;
+        /* On PowerPC numer is about 1e9, so (elapsed * numer) overflows 64
+           bits after a few minutes and the ticks start again near zero. */
+        ticks = (Uint32)(uint64_t)((double)(now - start_mach) *
+                 mach_base_info.numer / mach_base_info.denom / 1000000.0);
 #endif
     } else {
         struct timeval now;
